@@ -1,12 +1,12 @@
 import {
   createBottomTabNavigator,
   createBottomTabScreen,
-} from '@react-navigation/bottom-tabs';
-import { Image } from 'react-native';
-import bell from '../assets/bell.png';
-import newspaper from '../assets/newspaper.png';
-import { Home } from './screens/Home';
-import { Updates } from './screens/Updates';
+} from "@react-navigation/bottom-tabs";
+import { Image } from "react-native";
+import bell from "../assets/bell.png";
+import newspaper from "../assets/newspaper.png";
+import { PlaceDetails } from "./screens/PlaceDetails";
+import { Updates } from "./screens/Updates";
 
 export const HomeTabs = createBottomTabNavigator({
   screenOptions: {
@@ -14,9 +14,9 @@ export const HomeTabs = createBottomTabNavigator({
   },
   screens: {
     Home: createBottomTabScreen({
-      screen: Home,
+      screen: PlaceDetails,
       options: {
-        title: 'Feed',
+        title: "Feed",
         tabBarIcon: ({ color, size }) => (
           <Image
             source={newspaper}
