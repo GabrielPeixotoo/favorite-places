@@ -29,6 +29,12 @@
           "backgroundColor": "#ffffff",
           "image": "./assets/splash-icon.png"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "The needs access to your camera in order to take photos of the user's favorite places"
+        }
       ]
     ]
   }
