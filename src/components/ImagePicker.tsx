@@ -1,6 +1,6 @@
 import {
   ImagePickerAsset,
-  launchCameraAsync,
+  launchImageLibraryAsync,
   PermissionStatus,
   useCameraPermissions,
 } from "expo-image-picker";
@@ -38,10 +38,8 @@ export default function ImagePicker() {
       return;
     }
 
-    const picture = await launchCameraAsync({
-      allowsEditing: true,
-      aspect: [16, 9],
-      quality: 0.5,
+    const picture = await launchImageLibraryAsync({
+      allowsEditing: false,
     });
 
     if (!picture.assets) {
@@ -55,6 +53,7 @@ export default function ImagePicker() {
     <View>
       <View style={styles.imagePreview}>
         <FlatList
+          style={styles.list}
           data={pickedImages}
           horizontal
           keyExtractor={(item) => item.uri}
@@ -82,9 +81,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary100,
     borderRadius: 4,
   },
-
+  list: {
+    alignSelf: "stretch",
+  },
   image: {
-    width: "100%",
+    width: "300",
     height: "100%",
   },
 });
