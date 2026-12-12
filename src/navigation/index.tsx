@@ -1,9 +1,13 @@
-import { createStaticNavigation } from "@react-navigation/native";
+import {
+  createStaticNavigation,
+  StaticParamList,
+} from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import IconButton from "../components/ui/IconButton";
 import { Colors } from "../constants/colors";
 import { AddPlace } from "./screens/AddPlace";
 import { AllPlaces } from "./screens/AllPlaces";
+import { Map } from "./screens/Map";
 
 const RootStack = createNativeStackNavigator({
   screenOptions: {
@@ -34,11 +38,16 @@ const RootStack = createNativeStackNavigator({
       screen: AddPlace,
       options: { title: "Add Place" },
     },
+    Map: {
+      screen: Map,
+    },
   },
 });
 export const Navigation = createStaticNavigation(RootStack);
 
 type RootStackType = typeof RootStack;
+
+export type RootStackParamList = StaticParamList<typeof RootStack>;
 
 declare module "@react-navigation/native" {
   interface RootNavigator extends RootStackType {}

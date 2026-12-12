@@ -4,9 +4,11 @@ import {
   useForegroundPermissions,
 } from "expo-location";
 
-import { useState } from "react";
+import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Alert, Image, StyleSheet, View } from "react-native";
 import { Colors } from "../constants/colors";
+import { RootStackParamList } from "../navigation";
 import getMapPreview from "../utils/location";
 import OutlinedButton from "./ui/OutlinedButton";
 
@@ -14,10 +16,11 @@ export default function LocationPicker() {
   const [locationPermissionInformation, requestPermission] =
     useForegroundPermissions();
 
-  const [pickedLocation, setPickedLocation] = useState<{
-    lat: number;
-    lng: number;
-  }>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList, "AddPlace">>();
+  const route = useRoute<RouteProp<RootStackParamList, "AddPlace">>();
+
+  const pickedLocation = route.params;
 
   async function verifyPermissions() {
     if (
@@ -48,13 +51,15 @@ export default function LocationPicker() {
     }
 
     const location = await getCurrentPositionAsync();
-    setPickedLocation({
+    navigation.setParams({
       lat: location.coords.latitude,
       lng: location.coords.longitude,
     });
   }
 
-  function pickOnMapHandler() {}
+  function pickOnMapHandler() {
+    navigation.navigate("Map");
+  }
 
   return (
     <View>
@@ -63,7 +68,10 @@ export default function LocationPicker() {
           <Image
             style={styles.image}
             source={{
-              uri: getMapPreview(pickedLocation?.lat, pickedLocation?.lng),
+              uri: getMapPreview({
+                lat: pickedLocation?.lat,
+                lng: pickedLocation?.lng,
+              }),
             }}
           />
         )}

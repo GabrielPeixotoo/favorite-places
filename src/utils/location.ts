@@ -1,6 +1,12 @@
 const GEOAPIFY_KEY = process.env.EXPO_PUBLIC_GEOAPIFY_KEY;
 
-export default function getMapPreview(lat: number, lng: number) {
+
+export type LocationData = {
+    lat: number;
+    lng: number;
+}
+
+export default function getMapPreview({ lat, lng }: LocationData) {
     const params = new URLSearchParams({
         style: "osm-bright-smooth",
         width: "600",
