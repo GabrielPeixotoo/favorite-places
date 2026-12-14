@@ -6,13 +6,21 @@ import {
 
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useEffect } from "react";
 import { Alert, Image, StyleSheet, View } from "react-native";
 import { Colors } from "../constants/colors";
 import { RootStackParamList } from "../navigation";
-import getMapPreview from "../utils/location";
+import { LocationData } from "../types/Place";
+import { LocationService } from "../utils/location";
 import OutlinedButton from "./ui/OutlinedButton";
 
-export default function LocationPicker() {
+type LocationPickerProps = {
+  onPickLocation: (data: LocationData) => void;
+};
+
+export default function LocationPicker({
+  onPickLocation,
+}: LocationPickerProps) {
   const [locationPermissionInformation, requestPermission] =
     useForegroundPermissions();
 
@@ -42,6 +50,19 @@ export default function LocationPicker() {
     return true;
   }
 
+  useEffect(() => {
+    async function fetchAddress() {
+      if (pickedLocation) {
+        const address = await LocationService.getAddress(
+          pickedLocation.locationData,
+        );
+        onPickLocation({ ...pickedLocation.locationData, address: address });
+      }
+    }
+
+    fetchAddress();
+  }, [pickedLocation, onPickLocation]);
+
   async function getLocationHandler() {
     const hasPermission = await verifyPermissions();
     console.log(hasPermission);
@@ -52,8 +73,10 @@ export default function LocationPicker() {
 
     const location = await getCurrentPositionAsync();
     navigation.setParams({
-      lat: location.coords.latitude,
-      lng: location.coords.longitude,
+      locationData: {
+        lat: location.coords.latitude,
+        lng: location.coords.longitude,
+      },
     });
   }
 
@@ -68,9 +91,9 @@ export default function LocationPicker() {
           <Image
             style={styles.image}
             source={{
-              uri: getMapPreview({
-                lat: pickedLocation?.lat,
-                lng: pickedLocation?.lng,
+              uri: LocationService.getMapPreview({
+                lat: pickedLocation.locationData?.lat,
+                lng: pickedLocation.locationData?.lng,
               }),
             }}
           />

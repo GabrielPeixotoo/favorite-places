@@ -22,6 +22,7 @@ export default function PlacesList({ places }: PlacesListProps) {
 
   return (
     <FlatList
+      style={styles.list}
       data={places}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => (
@@ -31,6 +32,9 @@ export default function PlacesList({ places }: PlacesListProps) {
   );
 }
 const styles = StyleSheet.create({
+  list: {
+    margin: 24,
+  },
   fallbackContainer: {
     flex: 1,
     justifyContent: "center",

@@ -9,7 +9,13 @@ import { Alert, FlatList, Image, StyleSheet, View } from "react-native";
 import { Colors } from "../constants/colors";
 import OutlinedButton from "./ui/OutlinedButton";
 
-export default function ImagePicker() {
+type ImagePickerProps = {
+  onPickImage: (imageUri: string) => void;
+};
+
+export default function ImagePicker({
+  onPickImage: onPickImage,
+}: ImagePickerProps) {
   const [cameraPermissionInfo, requestPermission] = useCameraPermissions();
   const [pickedImages, setPickedImages] = useState<ImagePickerAsset[]>([]);
 
@@ -47,6 +53,7 @@ export default function ImagePicker() {
     }
 
     setPickedImages((current) => [...current, ...picture.assets]);
+    onPickImage(picture.assets[0].uri);
   }
 
   return (

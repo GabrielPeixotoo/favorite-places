@@ -1,6 +1,7 @@
-export type Location = {
+export type LocationData = {
     lat: number;
-    long: number;
+    lng: number;
+    address?: string;
 }
 
 
@@ -8,8 +9,7 @@ export type Place = {
     id: string;
     title: string;
     imageUri: string;
-    address: string;
-    location: Location;
+    location: LocationData;
 }
 
 export type CreatePlaceDTO = Omit<Place, "id">;

@@ -40,8 +40,10 @@ export function Map() {
     navigation.navigate(
       "AddPlace",
       {
-        lat: selectedLocation?.latitude,
-        lng: selectedLocation?.longitude,
+        locationData: {
+          lat: selectedLocation?.latitude,
+          lng: selectedLocation?.longitude,
+        },
       },
       { pop: true },
     );

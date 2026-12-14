@@ -1,12 +1,24 @@
-import { StaticScreenProps } from "@react-navigation/native";
+import { StaticScreenProps, useNavigation } from "@react-navigation/native";
 import { StyleSheet } from "react-native";
 import PlaceForm from "../../components/PlaceForm";
-import { LocationData } from "../../utils/location";
+import { LocationData, Place } from "../../types/Place";
 
-type Props = StaticScreenProps<LocationData | undefined>;
+type AddPlaceProps = {
+  locationData: LocationData;
+};
 
-export function AddPlace({ route }: Props) {
-  return <PlaceForm />;
+type Props = StaticScreenProps<AddPlaceProps | undefined>;
+
+export function AddPlace(props: Props) {
+  const navigation = useNavigation();
+
+  function createPlaceHandler(place: Place) {
+    navigation.navigate("AllPlaces", {
+      place: place,
+    });
+  }
+
+  return <PlaceForm onCreatePlace={createPlaceHandler} />;
 }
 
 const styles = StyleSheet.create({
