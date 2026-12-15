@@ -1,36 +1,40 @@
-import { Assets as NavigationAssets } from '@react-navigation/elements';
-import { DarkTheme, DefaultTheme } from '@react-navigation/native';
-import { Asset } from 'expo-asset';
-import { createURL } from 'expo-linking';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
-import { Navigation } from './navigation';
+import { Assets as NavigationAssets } from "@react-navigation/elements";
+import { DarkTheme, DefaultTheme } from "@react-navigation/native";
+import { Asset } from "expo-asset";
+import { createURL } from "expo-linking";
+import * as SplashScreen from "expo-splash-screen";
+import { SQLiteProvider } from "expo-sqlite";
+import { useColorScheme } from "react-native";
+import { Navigation } from "./navigation";
+import { init } from "./utils/database";
 
 Asset.loadAsync([
   ...NavigationAssets,
-  require('./assets/newspaper.png'),
-  require('./assets/bell.png'),
+  require("./assets/newspaper.png"),
+  require("./assets/bell.png"),
 ]);
 
 SplashScreen.preventAutoHideAsync();
 
 const linking = {
-  enabled: 'auto' as const,
-  prefixes: [createURL('/')],
+  enabled: "auto" as const,
+  prefixes: [createURL("/")],
 };
 
 export function App() {
   const colorScheme = useColorScheme();
 
-  const theme = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+  const theme = colorScheme === "dark" ? DarkTheme : DefaultTheme;
 
   return (
-    <Navigation
-      theme={theme}
-      linking={linking}
-      onReady={() => {
-        SplashScreen.hideAsync();
-      }}
-    />
+    <SQLiteProvider databaseName="places.db" onInit={init}>
+      <Navigation
+        theme={theme}
+        linking={linking}
+        onReady={() => {
+          SplashScreen.hideAsync();
+        }}
+      />
+    </SQLiteProvider>
   );
 }

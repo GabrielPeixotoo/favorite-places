@@ -1,23 +1,25 @@
 import { StaticScreenProps } from "@react-navigation/native";
-import { useState } from "react";
+import { useSQLiteContext } from "expo-sqlite";
+import { useEffect, useState } from "react";
 import { StyleSheet } from "react-native";
 import PlacesList from "../../components/PlacesList";
 import { Place } from "../../types/Place";
+import { PlaceService } from "../../utils/PlaceService";
 
 type AllPlacesProps = StaticScreenProps<{ place: Place } | undefined>;
 export function AllPlaces({ route }: AllPlacesProps) {
-  const [loadedPlaces, setLoadedPlaces] = useState<Place[]>([]);
-  const [lastParams, setLastParams] = useState<typeof route.params>();
+  const [places, setPlaces] = useState<Place[]>([]);
+  const db = useSQLiteContext();
 
-  if (route.params !== lastParams) {
-    setLastParams(route.params);
-    if (route.params) {
-      const newPlace = route.params.place;
-      setLoadedPlaces((current) => [...current, newPlace]);
+  useEffect(() => {
+    async function fetchPlaces() {
+      const places = await PlaceService.fetchPlaces(db);
+      setPlaces(places);
     }
-  }
+    fetchPlaces();
+  }, [db]);
 
-  return <PlacesList places={loadedPlaces} />;
+  return <PlacesList places={places} />;
 }
 
 const styles = StyleSheet.create({

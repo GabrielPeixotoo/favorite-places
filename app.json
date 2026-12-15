@@ -41,7 +41,8 @@
         {
           "locationWhenInUsePermission": "Allow the app to use your location to save your favorite places."
         }
-      ]
+      ],
+      "expo-sqlite"
     ]
   }
 }
