@@ -1,6 +1,6 @@
+import { File, Paths } from "expo-file-system";
 import { SQLiteDatabase } from "expo-sqlite";
-import { Place } from "../types/Place";
-
+import { CreatePlaceDTO, Place } from "../types/Place";
 
 type PlaceRow = {
     id: number;
@@ -16,7 +16,7 @@ function toPlace(row: PlaceRow): Place {
     return {
         id: row.id.toString(),
         title: row.title,
-        imageUri: row.imageUri,
+        imageUri: new File(Paths.document, row.imageUri).uri,
         location: {
             lat: row.lat,
             lng: row.lng,
@@ -25,23 +25,44 @@ function toPlace(row: PlaceRow): Place {
     };
 }
 
+async function saveImage(tempUri: string): Promise<string> {
+    const source = new File(tempUri);
+    const fileName = `${Date.now()}-${source.name}`;
+    const dest = new File(Paths.document, fileName);
+    await source.copy(dest);
+    return fileName;
+}
+
+function deleteImageSafe(fileName: string) {
+    try {
+        const file = new File(Paths.document, fileName);
+        if (file.exists) file.delete();
+    } catch (e) {
+        console.warn("Falha ao apagar imagem:", e);
+    }
+}
+
 export const PlaceService = {
-    async insertPlace(db: SQLiteDatabase, place: Place) {
-
-        const result = await db.runAsync(
-            `INSERT INTO places (title, imageUri, address, lat, lng)
+    async insertPlace(db: SQLiteDatabase, place: CreatePlaceDTO) {
+        const fileName = await saveImage(place.imageUri);
+        try {
+            const result = await db.runAsync(
+                `INSERT INTO places (title, imageUri, address, lat, lng)
      VALUES ($title, $imageUri, $address, $lat, $lng)`,
-            {
-                $title: place.title,
-                $imageUri: place.imageUri,
-                $address: place.location.address ?? '',
-                $lat: place.location.lat,
-                $lng: place.location.lng,
-            }
-        );
+                {
+                    $title: place.title,
+                    $imageUri: fileName,
+                    $address: place.location.address ?? '',
+                    $lat: place.location.lat,
+                    $lng: place.location.lng,
+                }
+            );
 
-        return result.lastInsertRowId;
-
+            return result.lastInsertRowId;
+        } catch (error) {
+            deleteImageSafe(fileName);
+            throw error;
+        }
     },
 
     async fetchPlaces(db: SQLiteDatabase) {

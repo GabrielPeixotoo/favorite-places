@@ -1,13 +1,20 @@
 import { useCallback, useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { Colors } from "../constants/colors";
-import { LocationData, Place } from "../types/Place";
+import { CreatePlaceDTO, LocationData } from "../types/Place";
 import ImagePicker from "./ImagePicker";
 import LocationPicker from "./LocationPicker";
 import Button from "./ui/Button";
 
 type PlaceFormProps = {
-  onCreatePlace: (data: Place) => void;
+  onCreatePlace: (data: CreatePlaceDTO) => void;
 };
 
 export default function PlaceForm({ onCreatePlace }: PlaceFormProps) {
@@ -20,8 +27,15 @@ export default function PlaceForm({ onCreatePlace }: PlaceFormProps) {
   }
 
   function savePlaceHandler() {
-    const place: Place = {
-      id: new Date().toString() + Math.random().toString(),
+    if (!enteredTitle || !imageUri || !locationData) {
+      Alert.alert(
+        "Dados incompletos",
+        "Preencha título, imagem e localização.",
+      );
+      return;
+    }
+
+    const place: CreatePlaceDTO = {
       title: enteredTitle,
       imageUri: imageUri,
       location: {
