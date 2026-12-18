@@ -8,6 +8,7 @@ import { Colors } from "../constants/colors";
 import { AddPlace } from "./screens/AddPlace";
 import { AllPlaces } from "./screens/AllPlaces";
 import { Map } from "./screens/Map";
+import { PlaceDetails } from "./screens/PlaceDetails";
 
 const RootStack = createNativeStackNavigator({
   screenOptions: {
@@ -37,6 +38,13 @@ const RootStack = createNativeStackNavigator({
     AddPlace: {
       screen: AddPlace,
       options: { title: "Add Place" },
+    },
+    PlaceDetails: {
+      screen: PlaceDetails,
+      options: {
+        title: "Place Details",
+        headerBackButtonDisplayMode: "minimal",
+      },
     },
     Map: {
       screen: Map,

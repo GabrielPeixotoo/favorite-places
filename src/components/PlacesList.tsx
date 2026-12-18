@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { Colors } from "../constants/colors";
 import { Place } from "../types/Place";
@@ -8,6 +9,8 @@ type PlacesListProps = {
 };
 
 export default function PlacesList({ places }: PlacesListProps) {
+  const navigation = useNavigation();
+
   if (places.length === 0) {
     return (
       <View style={styles.fallbackContainer}>
@@ -18,7 +21,11 @@ export default function PlacesList({ places }: PlacesListProps) {
     );
   }
 
-  function OnPlacePress(place: Place) {}
+  function OnPlacePress(place: Place) {
+    navigation.navigate("PlaceDetails", {
+      placeId: place.id,
+    });
+  }
 
   return (
     <FlatList

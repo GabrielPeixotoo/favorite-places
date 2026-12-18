@@ -1,5 +1,6 @@
+import { useFocusEffect } from "@react-navigation/native";
 import { useSQLiteContext } from "expo-sqlite";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import PlacesList from "../../components/PlacesList";
 import { Place } from "../../types/Place";
 import { PlaceService } from "../../utils/PlaceService";
@@ -8,13 +9,21 @@ export function AllPlaces() {
   const [places, setPlaces] = useState<Place[]>([]);
   const db = useSQLiteContext();
 
-  useEffect(() => {
-    async function fetchPlaces() {
-      const places = await PlaceService.fetchPlaces(db);
-      setPlaces(places);
-    }
-    fetchPlaces();
-  }, [db]);
+  useFocusEffect(
+    useCallback(() => {
+      let ignore = false;
+
+      async function load() {
+        const places = await PlaceService.fetchPlaces(db);
+        if (!ignore) setPlaces(places);
+      }
+      load();
+
+      return () => {
+        ignore = true;
+      };
+    }, [db]),
+  );
 
   return <PlacesList places={places} />;
 }

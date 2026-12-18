@@ -1,4 +1,4 @@
-import { useNavigation } from "@react-navigation/native";
+import { StaticScreenProps, useNavigation } from "@react-navigation/native";
 import { useCallback, useLayoutEffect, useState } from "react";
 import { Alert, StyleSheet } from "react-native";
 import MapView, {
@@ -8,20 +8,38 @@ import MapView, {
   Region,
 } from "react-native-maps";
 import IconButton from "../../components/ui/IconButton";
+import { LocationData } from "../../types/Place";
 
-export function Map() {
-  const [selectedLocation, setSelectedLocation] = useState<LatLng>();
+type MapProps = StaticScreenProps<{ locationData: LocationData } | undefined>;
+
+export function Map({ route }: MapProps) {
+  const locationData = route.params?.locationData;
+
+  const initialLocation = locationData && {
+    latitude: locationData.lat,
+    longitude: locationData.lng,
+  };
+
+  const isReadOnly = !!locationData;
+
+  const [selectedLocation, setSelectedLocation] = useState<LatLng | undefined>(
+    initialLocation,
+  );
 
   const navigation = useNavigation();
 
   const region: Region = {
-    latitude: 37.78,
-    longitude: -122.43,
+    latitude: initialLocation?.latitude ?? 37.78,
+    longitude: initialLocation?.longitude ?? -122.43,
     latitudeDelta: 0.922,
     longitudeDelta: 0.0421,
   };
 
   function selectLocationHandler(event: MapPressEvent) {
+    if (isReadOnly) {
+      return;
+    }
+
     const latitude = event.nativeEvent.coordinate.latitude;
     const longitude = event.nativeEvent.coordinate.longitude;
 
@@ -50,6 +68,10 @@ export function Map() {
   }, [navigation, selectedLocation]);
 
   useLayoutEffect(() => {
+    if (isReadOnly) {
+      return;
+    }
+
     navigation.setOptions({
       headerRight: () => (
         <IconButton
@@ -59,7 +81,7 @@ export function Map() {
         />
       ),
     });
-  }, [navigation, savePickedLocationHandler]);
+  }, [navigation, savePickedLocationHandler, isReadOnly]);
 
   return (
     <MapView

@@ -68,5 +68,33 @@ export const PlaceService = {
     async fetchPlaces(db: SQLiteDatabase) {
         const rows = await db.getAllAsync<PlaceRow>("SELECT * FROM places");
         return rows.map(toPlace);
+    },
+
+    async fetchPlaceDetails(db: SQLiteDatabase, placeId: string): Promise<Place | undefined> {
+        const row = await db.getFirstAsync<PlaceRow>("SELECT * FROM places WHERE id=($id)", {
+            $id: placeId
+        });
+        if (!row) {
+            return;
+        }
+        return toPlace(row);
+    },
+
+    async deletePlace(db: SQLiteDatabase, placeId: string) {
+
+        const row = await db.getFirstAsync<{ imageUri: string }>(
+            "SELECT imageUri from places where id = ?",
+            Number(placeId)
+        );
+
+        if (!row) return;
+
+
+        const result = await db.runAsync("DELETE FROM places where id=?", Number(placeId));
+
+
+        if (result.changes > 0) {
+            deleteImageSafe(row.imageUri);
+        }
     }
 }
