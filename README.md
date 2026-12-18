@@ -1,65 +1,113 @@
-# Starter Template with React Navigation
+# Favorite Places
 
-This is a minimal starter template for React Native apps using Expo and React Navigation.
+A React Native app built with Expo for saving the places you love. Take a photo, pin the location using GPS or a map, and keep everything stored locally on your device.
 
-It includes the following:
+## Features
 
-- Example [Native Stack](https://reactnavigation.org/docs/native-stack-navigator) with a nested [Native Bottom Tab](https://reactnavigation.org/docs/native-bottom-tab-navigator) (falls back to [Bottom Tab](https://reactnavigation.org/docs/bottom-tab-navigator) on web)
-- Web support with [React Native for Web](https://necolas.github.io/react-native-web/)
-- TypeScript support and configured for React Navigation
-- Automatic [deep link](https://reactnavigation.org/docs/deep-linking) and [URL handling configuration](https://reactnavigation.org/docs/configuring-links)
-- Theme support [based on system appearance](https://reactnavigation.org/docs/themes/#using-the-operating-system-preferences)
-- Expo [Development Build](https://docs.expo.dev/develop/development-builds/introduction/) with [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/)
+- **Add places** with a title, a photo taken with the camera, and a location.
+- **Pick a location** using the device GPS ("Locate User") or by tapping on an interactive map ("Pick on Map").
+- **Automatic address lookup** through reverse geocoding, plus a static map preview of the picked spot.
+- **Browse saved places** in a list that refreshes whenever the screen comes into focus.
+- **Place details** with the photo, address and a read-only map view.
+- **Delete places**, removing both the database record and the stored image.
+- **Offline persistence** with SQLite. Photos are copied to the app's document directory so they survive app restarts and rebuilds.
+
+## Tech Stack
+
+| Area | Library |
+| --- | --- |
+| Framework | [Expo SDK 58](https://docs.expo.dev/) with React Native 0.88 and React 19 |
+| Language | TypeScript |
+| Navigation | [React Navigation 7](https://reactnavigation.org/) (static API, native stack) |
+| Database | [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) (async API with `SQLiteProvider`) |
+| Files | [expo-file-system](https://docs.expo.dev/versions/latest/sdk/filesystem/) |
+| Camera | [expo-image-picker](https://docs.expo.dev/versions/latest/sdk/imagepicker/) |
+| Location | [expo-location](https://docs.expo.dev/versions/latest/sdk/location/) |
+| Maps | [react-native-maps](https://github.com/react-native-maps/react-native-maps) |
+| Geocoding and static maps | [Geoapify](https://www.geoapify.com/) |
+
+## Project Structure
+
+```
+src/
+├── App.tsx                  # Root: SQLiteProvider + navigation
+├── components/
+│   ├── ImagePicker.tsx      # Camera capture and image preview
+│   ├── LocationPicker.tsx   # GPS / map location picking and map preview
+│   ├── PlaceForm.tsx        # Form that combines title, image and location
+│   ├── PlaceItem.tsx        # Single item in the places list
+│   ├── PlacesList.tsx       # List of saved places
+│   └── ui/                  # Reusable buttons
+├── constants/colors.tsx     # Color palette
+├── navigation/
+│   ├── index.tsx            # Stack navigator and typed param list
+│   └── screens/             # AllPlaces, AddPlace, PlaceDetails, Map, NotFound
+├── types/Place.ts           # Place, LocationData and DTO types
+└── utils/
+    ├── database.ts          # Table creation (runs on SQLiteProvider init)
+    ├── PlaceService.ts      # Insert, fetch and delete places (DB + image files)
+    └── location.ts          # Geoapify static map and reverse geocoding
+```
 
 ## Getting Started
 
-1. Create a new project using this template:
+### Prerequisites
+
+- Node.js (LTS)
+- Xcode with an iOS Simulator (macOS) and/or Android Studio with an emulator
+- A free [Geoapify](https://www.geoapify.com/) API key
+
+This app uses native modules that are not included in Expo Go, so it runs as a [development build](https://docs.expo.dev/develop/development-builds/introduction/).
+
+### Setup
+
+1. Install the dependencies:
 
    ```sh
-   npx create-expo-app@latest --template react-navigation/template
+   npm install
    ```
 
-2. Edit the `app.json` file to configure the `name`, `slug`, `scheme` and bundle identifiers (`ios.bundleIdentifier` and `android.bundleIdentifier`) for your app.
+2. Create a `.env.local` file in the project root with your Geoapify key:
 
-3. Edit the `src/App.tsx` file to start working on your app.
+   ```sh
+   EXPO_PUBLIC_GEOAPIFY_KEY=your-key-here
+   ```
 
-## Running the app
+   `.env*.local` files are ignored by git. Note that `EXPO_PUBLIC_` variables are bundled into the app, so use a key restricted to this app.
 
-- Install the dependencies:
+3. Build and run the app:
 
-  ```sh
-  npm install
-  ```
+   ```sh
+   npm run ios
+   # or
+   npm run android
+   ```
 
-- Start the development server:
+4. For later sessions, when the native code hasn't changed, start only the dev server:
 
-  ```sh
-  npm start
-  ```
+   ```sh
+   npm start
+   ```
 
-- Build and run iOS and Android development builds:
+The `ios/` and `android/` folders are generated by [Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/) and are not tracked. Configure native behavior (permissions, plugins) in `app.json`. After adding a library with native code or changing plugins, regenerate them:
 
-  ```sh
-  npm run ios
-  # or
-  npm run android
-  ```
+```sh
+npx expo prebuild --clean
+```
 
-- In the terminal running the development server, press `i` to open the iOS simulator, `a` to open the Android device or emulator, or `w` to open the web browser.
+## Scripts
 
-## Notes
+| Command | Description |
+| --- | --- |
+| `npm start` | Start the Metro dev server for the development build |
+| `npm run ios` | Build and run on the iOS Simulator |
+| `npm run android` | Build and run on an Android emulator or device |
+| `npm run web` | Start the web version |
+| `npm run lint` | Run ESLint |
+| `npx tsc --noEmit` | Type-check the project |
 
-This project uses a [development build](https://docs.expo.dev/develop/development-builds/introduction/) and cannot be run with [Expo Go](https://expo.dev/go). To run the app with Expo Go, edit the `package.json` file, remove the `expo-dev-client` package and `--dev-client` flag from the `start` script.
+## How Data Is Stored
 
-We highly recommend using the development builds for normal development and testing.
-
-The `ios` and `android` folder are gitignored in the project by default as they are automatically generated during the build process ([Continuous Native Generation](https://docs.expo.dev/workflow/continuous-native-generation/)). This means that you should not edit these folders directly and use [config plugins](https://docs.expo.dev/config-plugins/) instead. However, if you need to edit these folders, you can remove them from the `.gitignore` file so that they are tracked by git.
-
-## Resources
-
-- [React Navigation documentation](https://reactnavigation.org/)
-- [Expo documentation](https://docs.expo.dev/)
-
----
-
-Demo assets are from [lucide.dev](https://lucide.dev/)
+- Places are stored in a local SQLite database (`places.db`) with the columns `id`, `title`, `imageUri`, `address`, `lat` and `lng`.
+- Photos from the camera start in a temporary cache folder. When a place is saved, the photo is copied to the app's document directory, and only the **file name** is saved in the database. The full path is rebuilt on read, because the app's container path can change between installs on iOS.
+- Deleting a place removes the database row first and then the image file.
