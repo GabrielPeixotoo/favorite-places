@@ -1,6 +1,5 @@
 import { StaticScreenProps, useNavigation } from "@react-navigation/native";
 import { useSQLiteContext } from "expo-sqlite";
-import { StyleSheet } from "react-native";
 import PlaceForm from "../../components/PlaceForm";
 import { CreatePlaceDTO, LocationData } from "../../types/Place";
 import { PlaceService } from "../../utils/PlaceService";
@@ -23,12 +22,3 @@ export function AddPlace(props: Props) {
 
   return <PlaceForm onCreatePlace={createPlaceHandler} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 10,
-  },
-});
