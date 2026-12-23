@@ -5,8 +5,8 @@ import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 import IconButton from "../../components/ui/IconButton";
 import OutlinedButton from "../../components/ui/OutlinedButton";
 import { Colors } from "../../constants/colors";
+import { PlaceService } from "../../services/PlaceService";
 import { Place } from "../../types/Place";
-import { PlaceService } from "../../utils/PlaceService";
 
 type PlaceDetailsProps = StaticScreenProps<{ placeId: string }>;
 
