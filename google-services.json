@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "198172814569",
+    "project_id": "favorite-places-e2813",
+    "storage_bucket": "favorite-places-e2813.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:198172814569:android:d727a22190b240a9371478",
+        "android_client_info": {
+          "package_name": "com.favoriteplaces"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA8uQzJaRxg3h8Otw0KCdtzjijpTraIWoU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

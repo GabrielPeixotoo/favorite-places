@@ -6,6 +6,7 @@ import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
 import { SQLiteProvider } from "expo-sqlite";
 import { useColorScheme } from "react-native";
+import { useConfigurePushNotifications } from "./hooks/useConfigurePushNotifications";
 import { useNotificationResponse } from "./hooks/useNotificationResponse";
 import { Navigation } from "./navigation";
 import { init } from "./utils/database";
@@ -38,7 +39,7 @@ export function App() {
   const colorScheme = useColorScheme();
 
   const theme = colorScheme === "dark" ? DarkTheme : DefaultTheme;
-
+  useConfigurePushNotifications();
   useNotificationResponse();
 
   return (

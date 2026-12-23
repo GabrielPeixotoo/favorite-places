@@ -16,7 +16,13 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.favoriteplaces"
+      "googleServicesFile": "./google-services.json",
+      "package": "com.favoriteplaces",
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -53,6 +59,12 @@
           "enableBackgroundRemoteNotifications": false
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "784dc7ac-1d63-4c8c-ac43-59e9c73c3263"
+      }
+    },
+    "owner": "gabrielpeixotos-team"
   }
 }
